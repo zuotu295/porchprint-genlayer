@@ -12,7 +12,7 @@
       ],
       "sender": "0xB5bBe8B03Cd6229c3691f76391bAe20f3470fDc1",
       "hash": "0xe18ff5ddb2e0b8945c7d1e23d99d125fe0333a0c84f35c01702d22525654614f",
-      "status": "ACCEPTED",
+      "status": "FINALIZED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
         "scene": "Fictional Lantern Pier parade at noon",
@@ -34,7 +34,7 @@
       ],
       "sender": "0xba6d7FA3b2b7409aD00122954AE3140f5EC4dac6",
       "hash": "0x1c615f02531c4e499e36413ae5588c9858747bd561cf0e3f2760623d8c137f22",
-      "status": "ACCEPTED",
+      "status": "FINALIZED",
       "result": "FINISHED_WITH_RETURN",
       "state": {
         "scene": "Fictional Lantern Pier parade at noon",
@@ -60,6 +60,106 @@
         ]
       },
       "readKey": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1"
+    },
+    {
+      "fn": "annotate",
+      "args": [
+        "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1",
+        "Pier lookout original notebook",
+        "I am only repeating the pier lookout notebook. I did not attend the parade."
+      ],
+      "sender": "0xe7A5748F9441BA9271Fd51C12D8737B325E502f8",
+      "hash": "0x515a97b39491c99df8f33d11d5d055972c7da9a930192e156c28ce55cb6b999b",
+      "status": "FINALIZED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "scene": "Fictional Lantern Pier parade at noon",
+        "claim": "A giant silver kite led the procession.",
+        "notes": {
+          "0xba6d7fa3b2b7409ad00122954ae3140f5ec4dac6": [
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade.",
+            "SUPPORT",
+            "Pier lookout original notebook",
+            "SAME",
+            "DIRECT",
+            "NEW"
+          ],
+          "0xe7a5748f9441ba9271fd51c12d8737b325e502f8": [
+            "I am only repeating the pier lookout notebook. I did not attend the parade.",
+            "ASIDE",
+            "Pier lookout original notebook",
+            "SAME",
+            "HEARSAY",
+            "COPY"
+          ]
+        },
+        "status": "open",
+        "support": 1,
+        "conflict": 0,
+        "sources": [
+          [
+            "Pier lookout original notebook",
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade."
+          ]
+        ]
+      },
+      "readKey": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1"
+    },
+    {
+      "fn": "annotate",
+      "args": [
+        "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1",
+        "Independent dockside camera log",
+        "At Lantern Pier at noon I photographed the parade leader. It was a red sail and there was no kite."
+      ],
+      "sender": "0xD04bf4946a08CA63F918EbB37af04AC755767549",
+      "hash": "0x2837b95ee6b9e72c9286a6213a23a39ea1ddc727e0f0cc3296921baa08bb7efa",
+      "status": "FINALIZED",
+      "result": "FINISHED_WITH_RETURN",
+      "state": {
+        "scene": "Fictional Lantern Pier parade at noon",
+        "claim": "A giant silver kite led the procession.",
+        "notes": {
+          "0xba6d7fa3b2b7409ad00122954ae3140f5ec4dac6": [
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade.",
+            "SUPPORT",
+            "Pier lookout original notebook",
+            "SAME",
+            "DIRECT",
+            "NEW"
+          ],
+          "0xe7a5748f9441ba9271fd51c12d8737b325e502f8": [
+            "I am only repeating the pier lookout notebook. I did not attend the parade.",
+            "ASIDE",
+            "Pier lookout original notebook",
+            "SAME",
+            "HEARSAY",
+            "COPY"
+          ],
+          "0xd04bf4946a08ca63f918ebb37af04ac755767549": [
+            "At Lantern Pier at noon I photographed the parade leader. It was a red sail and there was no kite.",
+            "CONFLICT",
+            "Independent dockside camera log",
+            "SAME",
+            "DIRECT",
+            "NEW"
+          ]
+        },
+        "status": "contested",
+        "support": 1,
+        "conflict": 1,
+        "sources": [
+          [
+            "Pier lookout original notebook",
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade."
+          ],
+          [
+            "Independent dockside camera log",
+            "At Lantern Pier at noon I photographed the parade leader. It was a red sail and there was no kite."
+          ]
+        ]
+      },
+      "readKey": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1"
     }
   ],
   "sourceSha256": "0a0f1d7094de489730495d80f850408d24f8e4540f337be9726b0765c79964e1",
@@ -70,5 +170,21 @@
       "ACCEPTED",
       "FINISHED_WITH_ERROR"
     ]
-  ]
+  ],
+  "browser": {
+    "hash": "0x597bd13ca6433d0f4cc48abfceebeac1f39d1e02e17346c39a2dfa3ae7b28343",
+    "key": "0xa53dbde450bf5eef0788747eee92cbc9d7e0f203",
+    "state": {
+      "scene": "Fictional Reedport summer parade at noon",
+      "claim": "The first float carried a blue paper whale.",
+      "notes": {},
+      "status": "open",
+      "support": 0,
+      "conflict": 0,
+      "sources": []
+    },
+    "status": "ACCEPTED",
+    "sender": "0xA53dbDe450bf5eEf0788747eeE92cbc9D7e0F203"
+  },
+  "deploymentStatus": "FINALIZED"
 }
