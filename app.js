@@ -47,6 +47,8 @@ async function switchWallet() {
       if (Number(await p.request({method:'eth_chainId'})) !== studionet.id) await switchChain()
     }
   }
+  // Grant account access for this chain, including newly added networks.
+  await p.request({method:'wallet_requestPermissions',params:[{eth_accounts:{}}]})
   const selected = await accountOnChain(p)
   const guarded = {async request(args) {
     if (args.method === 'eth_sendTransaction' &&
