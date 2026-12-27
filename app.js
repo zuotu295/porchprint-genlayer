@@ -2,7 +2,7 @@ import { createAccount, createClient, generatePrivateKey, isSuccessful } from 'g
 import { studionet } from 'genlayer-js/chains'
 
 const el = id => document.getElementById(id)
-const address = '0x2C489b21e5071Dac50fFF148239ff51Aaf61705c'
+const address = '0x0eF54b5D188C771d9f8d4DA618aE9C564F718ca2'
 el('address').value = address
 el('address').readOnly = true
 const slot = 'test:' + address
@@ -108,7 +108,7 @@ async function settle() {
   const receipt = await client.waitForTransactionReceipt({hash, waitUntil:'decided', interval:3000, retries:100})
   if (!isSuccessful(receipt)) {
     sessionStorage.removeItem(pendingKey())
-    throw Error('Execution failed · ' + hash)
+    throw Error('No successful decision. Reload before retrying · ' + hash)
   }
   await load(key)
   sessionStorage.removeItem(pendingKey())
@@ -137,14 +137,17 @@ function render(data,key) {
   el('reply').hidden = !data.scene || current === me || me in (data.notes || {})
   if (!data.scene) return line('No memory pinned here yet.')
   line(data.status.toUpperCase() + ' · ' + data.scene + ' — ' + data.claim)
-  for (const [who,[note,label]] of Object.entries(data.notes)) line(label + ' · ' + who + ' — ' + note)
+  line(data.support + ' supporting · ' + data.conflict + ' conflicting · ' + data.sources.length + ' counted sources')
+  for (const [who,[note,label,source,event,origin,novelty]] of Object.entries(data.notes)) {
+    line([label, source, event, origin, novelty].join(' · ') + '\n' + note + '\n' + who)
+  }
   line('Addresses are not verified people. This page documents agreement, not historical truth.')
 }
 bind('read', () => load(el('page').value.trim()))
 bind('send', () => write('pin',[field('scene'),field('text')]))
 bind('add', () => {
   if (el('page').value.trim().toLowerCase() !== current) throw Error('Open that page first.')
-  return write('annotate',[current,field('note')],current)
+  return write('annotate',[current,field('source'),field('note')],current)
 })
 
 bind('connect', switchWallet)

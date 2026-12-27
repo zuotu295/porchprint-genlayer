@@ -1,62 +1,74 @@
 {
   "network": "Studionet",
-  "chainId": 61999,
-  "address": "0x2C489b21e5071Dac50fFF148239ff51Aaf61705c",
-  "sourceSha256": "7776771e269c4e762f4ecb6152013da6e2fe06f740de9a02c0a3ce089aff16b3",
-  "transactions": [
+  "address": "0x0eF54b5D188C771d9f8d4DA618aE9C564F718ca2",
+  "key": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1",
+  "deployment": "0x19f8b916954e8400c991214bb1b06b0f004fedf6987fc6c07e8adb8c681e84d8",
+  "steps": [
     {
-      "hash": "0x76de0ff7d32d77d8488b7d2bbf6ec2294354b633da8fbbc86667e0259fc14f28",
-      "sender": "0x889867a9889C5574af2C769A1Fa089Af5B4fA816",
-      "status": "FINALIZED",
+      "fn": "pin",
+      "args": [
+        "Fictional Lantern Pier parade at noon",
+        "A giant silver kite led the procession."
+      ],
+      "sender": "0xB5bBe8B03Cd6229c3691f76391bAe20f3470fDc1",
+      "hash": "0xe18ff5ddb2e0b8945c7d1e23d99d125fe0333a0c84f35c01702d22525654614f",
+      "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
-      "created": "2026-12-27T19:10:17.303108+00:00"
+      "state": {
+        "scene": "Fictional Lantern Pier parade at noon",
+        "claim": "A giant silver kite led the procession.",
+        "notes": {},
+        "status": "open",
+        "support": 0,
+        "conflict": 0,
+        "sources": []
+      },
+      "readKey": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1"
     },
     {
-      "hash": "0xbbed0aeee3bca8affe1148c063a244d2d479594f2dc1bef744f692d84522bc32",
-      "sender": "0x889867a9889C5574af2C769A1Fa089Af5B4fA816",
-      "status": "FINALIZED",
+      "fn": "annotate",
+      "args": [
+        "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1",
+        "Pier lookout original notebook",
+        "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade."
+      ],
+      "sender": "0xba6d7FA3b2b7409aD00122954AE3140f5EC4dac6",
+      "hash": "0x1c615f02531c4e499e36413ae5588c9858747bd561cf0e3f2760623d8c137f22",
+      "status": "ACCEPTED",
       "result": "FINISHED_WITH_RETURN",
-      "created": "2026-12-27T19:12:08.184822+00:00"
-    },
-    {
-      "hash": "0x981ef32191be6d199028ad62267b155bbc28f88758c2b522c53c3a1c51d9414d",
-      "sender": "0xA1e9DB099cceE12d68d6413711aB371E58191e74",
-      "status": "FINALIZED",
-      "result": "FINISHED_WITH_RETURN",
-      "created": "2026-12-27T19:12:15.374934+00:00"
-    },
-    {
-      "hash": "0xd8ecdc84f58466dabcd3e0acb8beb33d247d211a8dc40f941e17f553fbc29804",
-      "sender": "0x38fC289f45113f49c06d971d663A7a0a4eEA82fd",
-      "status": "FINALIZED",
-      "result": "FINISHED_WITH_RETURN",
-      "created": "2026-12-27T19:12:28.486494+00:00"
-    }
-  ],
-  "readback": {
-    "key": "0x889867a9889c5574af2c769a1fa089af5b4fa816",
-    "state": {
-      "scene": "Fictional Elm Pier festival, opening at noon",
-      "claim": "The first boat through the arch had a yellow sail.",
-      "notes": {
-        "0xa1e9db099ccee12d68d6413711ab371e58191e74": [
-          "I watched the first vessel pass the arch at noon and its sail was bright yellow.",
-          "SUPPORT"
-        ],
-        "0x38fc289f45113f49c06d971d663a7a0a4eea82fd": [
-          "At noon I saw the first boat under the arch. Its only sail was solid red, with no yellow.",
-          "CONFLICT"
+      "state": {
+        "scene": "Fictional Lantern Pier parade at noon",
+        "claim": "A giant silver kite led the procession.",
+        "notes": {
+          "0xba6d7fa3b2b7409ad00122954ae3140f5ec4dac6": [
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade.",
+            "SUPPORT",
+            "Pier lookout original notebook",
+            "SAME",
+            "DIRECT",
+            "NEW"
+          ]
+        },
+        "status": "open",
+        "support": 1,
+        "conflict": 0,
+        "sources": [
+          [
+            "Pier lookout original notebook",
+            "At noon I stood at Lantern Pier and saw a huge silver kite leading the parade."
+          ]
         ]
       },
-      "status": "contested",
-      "support": 1,
-      "conflict": 1
+      "readKey": "0xb5bbe8b03cd6229c3691f76391bae20f3470fdc1"
     }
-  },
-  "browserWrite": {
-    "hash": "0x367012f7da3d544af13f4405f140620278605b74b38889dfcc02a27d6f55a137",
-    "status": "FINALIZED",
-    "result": "FINISHED_WITH_RETURN",
-    "sender": "0x645746F7561b07d9355B8ECF2605358035F90A03"
-  }
+  ],
+  "sourceSha256": "0a0f1d7094de489730495d80f850408d24f8e4540f337be9726b0765c79964e1",
+  "chainId": 61999,
+  "unsuccessfulAttempts": [
+    [
+      "0x3ce749586a1031289d3e71249719d5078e5dbd110fdae658b2f6798c71346f5a",
+      "ACCEPTED",
+      "FINISHED_WITH_ERROR"
+    ]
+  ]
 }
