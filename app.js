@@ -8,10 +8,67 @@ el('address').readOnly = true
 const slot = 'test:' + address
 const secret = sessionStorage.getItem(slot) || generatePrivateKey()
 sessionStorage.setItem(slot, secret)
-const account = createAccount(secret)
-const me = account.address.toLowerCase()
-const client = createClient({ chain: studionet, account })
-el('wallet').textContent = 'Your test address · ' + me
+const temporary = createAccount(secret)
+let me = temporary.address.toLowerCase()
+let client = createClient({ chain: studionet, account: temporary })
+let provider, external = false, stale = false
+const chainId = '0x' + studionet.id.toString(16)
+window.addEventListener('eip6963:announceProvider', ({detail}) => {
+  if (detail.info.rdns === 'io.metamask') provider = detail.provider
+})
+window.dispatchEvent(new Event('eip6963:requestProvider'))
+
+function displayWallet() {
+  el('wallet').textContent = (external ? 'MetaMask' : 'Temporary') + ' 路 ' + me
+  el('connect').textContent = external ? 'Use temporary wallet' : 'Connect Wallet'
+  el('load').textContent = pending() ? 'Resume' : 'Load my record'
+}
+async function accountOnChain(p) {
+  const [owner] = await p.request({method:'eth_accounts'})
+  if (!owner || Number(await p.request({method:'eth_chainId'})) !== studionet.id)
+    throw Error('Connect MetaMask to GenLayer Studionet.')
+  return owner.toLowerCase()
+}
+async function switchWallet() {
+  if (external) return location.reload()
+  const p = provider || window.ethereum?.providers?.find(x => x.isMetaMask)
+    || (window.ethereum?.isMetaMask && window.ethereum)
+  if (!p) throw Error('Install MetaMask or open this site in its browser.')
+  await p.request({method:'eth_requestAccounts'})
+  const switchChain = () => p.request({method:'wallet_switchEthereumChain',params:[{chainId}]})
+  if (Number(await p.request({method:'eth_chainId'})) !== studionet.id) {
+    try { await switchChain() }
+    catch (err) {
+      if (Number(err.code) !== 4902) throw err
+      await p.request({method:'wallet_addEthereumChain', params:[{
+        chainId, chainName:'GenLayer Studionet', nativeCurrency:studionet.nativeCurrency,
+        rpcUrls:studionet.rpcUrls.default.http
+      }]})
+      if (Number(await p.request({method:'eth_chainId'})) !== studionet.id) await switchChain()
+    }
+  }
+  const selected = await accountOnChain(p)
+  const guarded = {async request(args) {
+    if (args.method === 'eth_sendTransaction' &&
+        (stale || await accountOnChain(p) !== selected || args.params[0].from.toLowerCase() !== selected))
+      throw Error('Account changed. Reconnect before signing.')
+    return p.request(args)
+  }}
+  const next = createClient({chain:studionet, account:selected, provider:guarded})
+  const data = await next.readContract({address,functionName:'inspect_record',args:[selected],stateStatus:'accepted'})
+  if (await accountOnChain(p) !== selected) throw Error('Account changed. Retry connection.')
+  client = next
+  me = selected
+  external = true
+  displayWallet()
+  render(JSON.parse(data), me)
+  status('Connected 路 GenLayer Studionet')
+  for (const event of ['accountsChanged','chainChanged','disconnect']) p.on(event, () => {
+    stale = true
+    el('connect').textContent = 'Reset wallet'
+    status('Wallet changed. Reset and reconnect before writing.')
+  })
+}
 let busy = false
 const status = message => el('status').textContent = message
 function bind(id, action) {
@@ -41,28 +98,30 @@ async function load(key) {
   render(JSON.parse(result), key)
   status('State loaded · ' + key)
 }
-const pending = () => JSON.parse(sessionStorage.getItem(slot + ':pending'))
+const pendingKey = () => external ? slot + ':' + me + ':pending' : slot + ':pending'
+const pending = () => JSON.parse(sessionStorage.getItem(pendingKey()))
 async function settle() {
   const {hash, key} = pending()
   status('Waiting for validators · ' + hash)
   const receipt = await client.waitForTransactionReceipt({hash, waitUntil:'decided', interval:3000, retries:100})
   if (!isSuccessful(receipt)) {
-    sessionStorage.removeItem(slot + ':pending')
+    sessionStorage.removeItem(pendingKey())
     throw Error('Execution failed · ' + hash)
   }
   await load(key)
-  sessionStorage.removeItem(slot + ':pending')
+  sessionStorage.removeItem(pendingKey())
   el('load').textContent = 'Load my record'
   status('Accepted · ' + hash + ' · May still be appealed')
 }
 async function write(functionName, args, key = me) {
   if (pending()) return settle()
-  if (!confirm('Write this public test record to Studionet? Never enter personal data.')) return
+  if (stale) throw Error('Reset and reconnect your wallet.')
+  if (!confirm('Publish on Studionet with ' + me + '? Never enter personal data.')) return
   status('Estimating Studionet fees…')
   const fees = await client.estimateTransactionFees({leaderTimeunitsAllocation:180n, validatorTimeunitsAllocation:180n})
   status('Broadcasting…')
   const hash = await client.writeContract({address, functionName, args, fees})
-  sessionStorage.setItem(slot + ':pending', JSON.stringify({hash, key}))
+  sessionStorage.setItem(pendingKey(), JSON.stringify({hash, key}))
   el('load').textContent = 'Resume'
   await settle()
 }
@@ -85,3 +144,6 @@ bind('add', () => {
   if (el('page').value.trim().toLowerCase() !== current) throw Error('Open that page first.')
   return write('annotate',[current,field('note')],current)
 })
+
+bind('connect', switchWallet)
+displayWallet()

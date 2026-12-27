@@ -20,7 +20,7 @@ An address does not establish a distinct person or firsthand knowledge. Sybil ac
 
 Use Node 24, npm and Python 3. Run `npm ci` then `npm start` and open http://127.0.0.1:4173. The app connects directly to Studionet. Run one app per port. For a second port run `npm run build` then `python -m http.server 4174 --bind 127.0.0.1`.
 
-The browser generates a disposable session key. Never fund it. Closing the tab can lose access. Confirm a public write, wait for a decision and check the refreshed record. Resume uses the saved hash if polling is interrupted. If broadcasting fails before a hash is returned, reload the record before retrying.
+Start with a disposable session key or select **Connect Wallet** to connect MetaMask. Approve GenLayer Studionet (61999) and confirm each write in MetaMask. Use a test-only account. Switching back reloads the tab and restores the temporary key. Reconnect the same address to resume its pending transaction. Reset after changing accounts or networks. Never fund it. Closing the tab can lose access. Confirm a public write, wait for a decision and check the refreshed record. Resume uses the saved hash if polling is interrupted. If broadcasting fails before a hash is returned, reload the record before retrying.
 
 ## Verify on Studionet
 
