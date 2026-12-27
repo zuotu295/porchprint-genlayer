@@ -1,0 +1,87 @@
+import { createAccount, createClient, generatePrivateKey, isSuccessful } from 'genlayer-js'
+import { studionet } from 'genlayer-js/chains'
+
+const el = id => document.getElementById(id)
+const address = '0x2C489b21e5071Dac50fFF148239ff51Aaf61705c'
+el('address').value = address
+el('address').readOnly = true
+const slot = 'test:' + address
+const secret = sessionStorage.getItem(slot) || generatePrivateKey()
+sessionStorage.setItem(slot, secret)
+const account = createAccount(secret)
+const me = account.address.toLowerCase()
+const client = createClient({ chain: studionet, account })
+el('wallet').textContent = 'Your test address · ' + me
+let busy = false
+const status = message => el('status').textContent = message
+function bind(id, action) {
+  el(id).onclick = async () => {
+    if (busy) return
+    busy = true
+    document.querySelector('main').inert = true
+    try { await action() }
+    catch (error) { status(error.message.slice(0, 350) + (pending() ? ' · Use Resume to check the existing transaction.' : '')) }
+    finally { busy = false; document.querySelector('main').inert = false }
+  }
+}
+function line(text) {
+  const node = document.createElement('article')
+  node.textContent = text
+  el('log').append(node)
+}
+function field(id) {
+  const text = el(id).value.trim()
+  if (text.length < 6) throw Error('Please enter at least six characters.')
+  return text
+}
+async function load(key) {
+  if (!/^0x[0-9a-f]{40}$/i.test(key)) throw Error('Enter a valid page address.')
+  status('Reading accepted state…')
+  const result = await client.readContract({ address, functionName:'inspect_record', args:[key.toLowerCase()], stateStatus:'accepted' })
+  render(JSON.parse(result), key)
+  status('State loaded · ' + key)
+}
+const pending = () => JSON.parse(sessionStorage.getItem(slot + ':pending'))
+async function settle() {
+  const {hash, key} = pending()
+  status('Waiting for validators · ' + hash)
+  const receipt = await client.waitForTransactionReceipt({hash, waitUntil:'decided', interval:3000, retries:100})
+  if (!isSuccessful(receipt)) {
+    sessionStorage.removeItem(slot + ':pending')
+    throw Error('Execution failed · ' + hash)
+  }
+  await load(key)
+  sessionStorage.removeItem(slot + ':pending')
+  el('load').textContent = 'Load my record'
+  status('Accepted · ' + hash + ' · May still be appealed')
+}
+async function write(functionName, args, key = me) {
+  if (pending()) return settle()
+  if (!confirm('Write this public test record to Studionet? Never enter personal data.')) return
+  status('Estimating Studionet fees…')
+  const fees = await client.estimateTransactionFees({leaderTimeunitsAllocation:180n, validatorTimeunitsAllocation:180n})
+  status('Broadcasting…')
+  const hash = await client.writeContract({address, functionName, args, fees})
+  sessionStorage.setItem(slot + ':pending', JSON.stringify({hash, key}))
+  el('load').textContent = 'Resume'
+  await settle()
+}
+bind('load', () => pending() ? settle() : load(me))
+if (pending()) el('load').textContent = 'Resume'
+let current
+function render(data,key) {
+  current = key.toLowerCase()
+  el('page').value = current
+  el('log').replaceChildren()
+  el('reply').hidden = !data.scene || current === me || me in (data.notes || {})
+  if (!data.scene) return line('No memory pinned here yet.')
+  line(data.status.toUpperCase() + ' · ' + data.scene + ' — ' + data.claim)
+  for (const [who,[note,label]] of Object.entries(data.notes)) line(label + ' · ' + who + ' — ' + note)
+  line('Addresses are not verified people. This page documents agreement, not historical truth.')
+}
+bind('read', () => load(el('page').value.trim()))
+bind('send', () => write('pin',[field('scene'),field('text')]))
+bind('add', () => {
+  if (el('page').value.trim().toLowerCase() !== current) throw Error('Open that page first.')
+  return write('annotate',[current,field('note')],current)
+})
